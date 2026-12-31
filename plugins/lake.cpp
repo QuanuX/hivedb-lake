@@ -1,6 +1,7 @@
 // Copyright (c) 2026 QuanuX
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "../src/columnar/stage.hpp"
+#include "../src/directory.hpp"
 #include "lake_internal.hpp"
 #include "lake_reader.hpp"
 #include <algorithm>
@@ -390,9 +391,7 @@ void walk(int root, const Catalog &catalog, Range range, bool decode, const Tick
 }
 
 int open_root(const Path &root) {
-  require(!root.empty() && root.native().find('\0') == std::string::npos, Errc::invalid_input,
-          "invalid lake root");
-  return ::open(root.c_str(), directory_flags);
+  return filesystem_detail::open_directory(root);
 }
 
 OpenOptions options(const Source &s) {
@@ -543,7 +542,7 @@ Pin publish_checked(const Path &root, const Source &source, Pin parent, Cache *c
 
   columnar::detail::Stage stage(root / name);
   require(!::mkdir(stage.path().c_str(), 0700), Errc::io, "cannot create partition stage");
-  Handle dir(::open(stage.path().c_str(), directory_flags));
+  Handle dir(open_root(stage.path()));
   const auto rows = columnar::export_parquet(part.kind, source.path, stage.path() / "part.parquet",
                                              options(source));
   require(rows == part.rows, Errc::corrupt, "export count mismatch");

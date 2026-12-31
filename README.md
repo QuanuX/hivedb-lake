@@ -30,6 +30,8 @@ hive-lake as-of "$lake" "$version" "$pin" 5000000 1001 --strict
 
 The strict lookup rejects a cutoff beyond the pinned data. A warm `Session` rechecks the manifest chain and may reuse prior payload hashes on a trusted filesystem with reliable change times. Inspect `stats()` for actual reuse. Call free `verify` for a fresh scrub, including silent media damage.
 
+Use a stable, trusted directory for the lake. Supply a path without parent traversal or symlink components. Relative paths start from the current directory. The reader opens each component relative to its parent before accessing the pinned history.
+
 ## Rolling install
 
 This selection builds **HiveDBLake 0.2.0** in the HiveDB rolling distribution. The RC4 bundle pairs the 0.2.0 extensions with the 0.1.0 native SDK. On Linux or macOS, provide CMake 3.31+, a C++26 toolchain and the [prerequisites below](#build-from-source).
